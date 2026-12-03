@@ -11278,7 +11278,7 @@ function cip_build() {
       row.title = on ? "Avec « Départ à C1 = 0 », c'est le soft qui tourne la pièce." : '';
     }
   }
-  const CIP_VER = 'CIP v124',
+  const CIP_VER = 'CIP v125',
     CIP_DATE = '19/11/2026';
   {
     const e = $('cipVer');
@@ -14450,6 +14450,21 @@ function cip_build() {
           Dr = keep.map(i => Dr[i]);
           keepIdx = keep;
         }
+        // v125 : STEP -> le joint vient de triangles (écart jusqu'à ~0,02 mm, en dents de scie). Un petit lissage qui
+        // respecte les courbes (Savitzky-Golay, ±1,5 mm) enlève ces dents : les CIP peuvent être plus longs SANS perdre en
+        // précision (on se rapproche même de la vraie courbe du CAO). Pièces créées dans le soft : déjà exactes, rien.
+        if (!S.part.gen && P.length > 12) {
+          const n = P.length,
+            cyc = V.len(V.sub(P[0], P[n - 1])) < 1.5;
+          const W7 = [-2, 3, 6, 7, 6, 3, -2];
+          const at = j => (cyc ? P[((j % n) + n) % n] : P[Math.max(0, Math.min(n - 1, j))]);
+          P = P.map((p, i) => {
+            if (!cyc && (i < 3 || i > n - 4)) return p;
+            let a = [0, 0, 0];
+            for (let k = -3; k <= 3; k++) a = V.add(a, V.mul(at(i + k), W7[k + 3] / 21));
+            return V.len(V.sub(a, p)) < 0.03 ? a : p; // garde-fou : jamais plus de 0,03 mm de déplacement
+          });
+        }
         // seuls les points qui touchent vraiment le corps sont à souder (pas le bout du tube / une arête de face du STEP)
         let Wk = null;
         if (c.W) {
@@ -14831,8 +14846,20 @@ function cip_build() {
       }
       return oriOK(i, j, cum);
     };
+    // v125 : on essaie plusieurs points de passage (milieu, 1/3, 2/3, ±1) -> le meilleur arc, donc des arcs plus longs
     const arcOK = (i, j) => {
-      const m = (i + j) >> 1;
+      const c0 = (i + j) >> 1,
+        span = j - i;
+      const cand = [c0, c0 - 1, c0 + 1, i + Math.round(span / 3), i + Math.round((2 * span) / 3)].filter(
+        (m, k, A) => m > i && m < j && A.indexOf(m) === k
+      );
+      for (const m of cand) {
+        const r = arcOK1(i, j, m);
+        if (r !== null) return r;
+      }
+      return null;
+    };
+    const arcOK1 = (i, j, m) => {
       const ci = circ3(pt(i), pt(m), pt(j));
       if (!ci || ci.r > 5000) return null;
       const a = pt(i);
@@ -14868,12 +14895,15 @@ function cip_build() {
       while (jl + 1 < n && lineOK(i, jl + 1)) jl++;
       let ja = -1,
         ma = -1;
+      let miss = 0;
       for (let j = i + 2; j < n && j < i + 600; j++) {
         const m = arcOK(i, j);
         if (m === null) {
-          if (j > i + 4) break;
-          else continue;
+          // v125 : on ne s'arrête plus au 1er refus (un point de mesure un peu bruité) : 4 refus de suite = vraie fin de l'arc
+          if (j > i + 4 && ++miss >= 4) break;
+          continue;
         }
+        miss = 0;
         ja = j;
         ma = m;
       }
