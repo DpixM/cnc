@@ -3116,6 +3116,7 @@ svg .edbox{fill:rgba(12,14,18,.82);stroke:#f5a623;stroke-width:1;rx:4;cursor:poi
           </div>
           <div class="cipNote" style="margin-top:0" data-only="decoupe">Astuce : attrape la pièce à la souris et fais-la glisser le long du tube.</div>
           <div class="cipNum" data-only="decoupe"><span>Tourner autour du tube (°)</span><span class="cipRow" style="margin:0;gap:4px"><button class="cipBtn" style="padding:3px 8px" onclick="cip_ui('rotstep',-15)">−15</button><input type="number" id="cipPRot" value="0" step="5" style="width:60px" onchange="cip_ui('place')"><button class="cipBtn" style="padding:3px 8px" onclick="cip_ui('rotstep',15)">+15</button></span></div>
+          <label class="cipChk" data-only="decoupe" data-tip="Toutes les coupes en biais (biseau du bout, séparation, lamelles, coins…) sont faites TÊTE DROITE : le trait sur le dessus du tube reste au même endroit, seules les faces sont droites au lieu d'inclinées."><input type="checkbox" id="cipNoBis" onchange="cip_ui('piqmode')"> <b>Sans biseaux</b> (toutes les coupes tête droite)</label>
           <div id="cipInstWrap" data-only="decoupe">
           <div class="cipNum"><span>Piquages (corps qui traverse)</span><select id="cipPiqMode" onchange="cip_ui('piqmode')" style="width:150px"><option value="suit">C1 suit le point (tête au-dessus)</option><option value="para">Parallèle au tube qui passe (C1 et B fixes)</option></select></div>
           <div style="font-size:13px;margin-top:6px">Pièces sur le tube</div>
@@ -7121,6 +7122,13 @@ function cip_build() {
             );
           }
           let C = bo.ops;
+          // v128 DÉCOUPE « sans biseaux » : même trait sur le dessus du tube, mais faisceau perpendiculaire à la surface partout
+          if (!isWeld && $('cipNoBis') && $('cipNoBis').checked)
+            C.forEach(o => {
+              o.D = o.P.map(p => nIn(p));
+              o.name = o.name.replace(/^Biseau/, 'Bout');
+              delete o.leanDeg;
+            });
           S.tmW = performance.now() - _tw;
           if (!isWeld) C.forEach(o => applyStart(o));
           if (!isWeld && S.part.gen && S.part.gen.cut) C.forEach(o => cutLead(o));
@@ -11374,7 +11382,7 @@ function cip_build() {
       row.title = on ? "Avec « Départ à C1 = 0 », c'est le soft qui tourne la pièce." : '';
     }
   }
-  const CIP_VER = 'CIP v127',
+  const CIP_VER = 'CIP v128',
     CIP_DATE = '19/11/2026';
   {
     const e = $('cipVer');
@@ -15613,7 +15621,6 @@ function cip_build() {
     if (!Rr)
       return { err: 'Programme simple : seulement pour un tube ROND. Décoche « Programme simple » pour ce tube.' };
     if (o.trafo !== 'BA1') return { err: 'Programme simple : seulement mandrin à 90° (BA1).' };
-    if (posMode && cutRef()) return { err: 'Programme simple : pas avec la pointe posée sur un repère (bout du tube / centre d’un trou).' };
     if (!posMode)
       return {
         err: 'Programme simple : il faut le départ « SET_POS » (pointe posée sur le départ, comme tes rondelles). Choisis-le à l’étape 3 de l’assistant, ou décoche « Programme simple ».'
@@ -15832,6 +15839,9 @@ function cip_build() {
     const first = K.findIndex(k => k && k.t !== 'bis');
     if (first < 0) return { err: 'Programme simple : aucun contour.' };
     const hasBis = !!(K[0] && K[0].t === 'bis');
+    const RFs = posMode ? cutRef() : null; // v128 : pointe posée sur un repère (bout du tube / centre d'un trou)
+    if (RFs && hasBis)
+      return { err: 'Programme simple : biseau tête inclinée + pointe sur un repère, pas possible ensemble (coche « Sans biseaux » ou pose la pointe sur le départ).' };
     const out = [];
     const f0 = cuts.find(c => c.length)[0];
     const q0 = toLst(f0.p, f0.d, f0.th, o);
@@ -16009,7 +16019,15 @@ function cip_build() {
     out.push('', ';----- fin : retour a la position de depart -----', 'G01 Z = 30.000 F10000 ;tete en l air');
     let inTrao = false;
     if (posMode) {
-      if (!hasBis) {
+      if (!hasBis && RFs) {
+        // v128 : retour sur le repère (mêmes repères sans TRAORI : X depuis le départ des coupes, Z = hauteur au-dessus du tube)
+        const mr = mach(RFs);
+        out.push(
+          `G01 G90 C1 = ${n3(mr.C)} ;le mandrin refait ses tours a l envers -> angle du repere`,
+          `G01 X = ${n3(mr.X - Xref)} Y = ${n3(mr.Y)}`,
+          `G01 Z = ${n3(mr.H - R)} ;pointe sur le repere : tout est comme au lancement`
+        );
+      } else if (!hasBis) {
         const m0 = mach(f0);
         out.push(
           `G01 G90 C1 = ${n3(q0.C)} ;le mandrin refait ses tours a l envers -> angle de depart`,
