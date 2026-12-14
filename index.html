@@ -11421,7 +11421,7 @@ function cip_build() {
       row.title = on ? "Avec « Départ à C1 = 0 », c'est le soft qui tourne la pièce." : '';
     }
   }
-  const CIP_VER = 'CIP v129',
+  const CIP_VER = 'CIP v130',
     CIP_DATE = '19/11/2026';
   {
     const e = $('cipVer');
@@ -16837,15 +16837,18 @@ function cip_build() {
     const Lp = L + Lc;
     const items = [];
     for (let k = 0; k < N; k++) {
-      if (mode === 'tour') items.push({ xs: X0, cc: [180, 300, 60][k] });
+      // v130 : autour du tube, les blades sont réparties au MAX (même écart partout) : 2 -> 180° entre elles, 3 -> 120°
+      // (centres choisis pour que tous les C1 restent positifs)
+      if (mode === 'tour') items.push({ xs: X0, cc: (N === 2 ? [90, 270] : N === 3 ? [60, 180, 300] : [180])[k] });
       else items.push({ xs: X0 + k * (Lp + gap), cc: 180 });
     }
     const Am = Math.max(At, Av);
     for (const it of items)
       if (it.cc - Am < 0 || it.cc + Am + 1 > 360)
         return { err: 'Les blades ne tiennent pas autour du tube avec ces angles (C1 doit rester entre 0 et 360).' };
-    if (mode === 'tour' && N > 1 && 2 * Am > 118)
-      return { err: 'Les blades se chevauchent autour du tube (angles trop grands pour 120°).' };
+    const gapDeg = mode === 'tour' && N > 1 ? 360 / N - 2 * Am : null;
+    if (gapDeg !== null && gapDeg < 2)
+      return { err: `Les blades se touchent autour du tube : il faut au moins 2° entre elles (là : ${gapDeg.toFixed(1)}°).` };
     const B = [
       'TC_RESET',
       `TM_LTTNAME="${tech}"`,
@@ -16912,14 +16915,20 @@ function cip_build() {
     const lt = lttTable();
     if (lt) L2.push(...lt.table.split('\n'), 'C', 'ED');
     const txt = L2.join('\r\n').replace(/[^\x09\x0a\x0d\x20-\x7e]/g, '') + '\r\n';
-    return { body, txt, file: prog + '.LST', items, Lp, At, Av, Hx, N, mode };
+    const gapMm = gapDeg !== null ? (gapDeg * Math.PI * Rt) / 180 : null;
+    return { body, txt, file: prog + '.LST', items, Lp, At, Av, Hx, N, mode, gapDeg, gapMm, gapL: gap };
   }
   function xsRender() {
     const r = xsGen();
     S.xsLast = r.err ? null : r;
     $('cipXsMsg').innerHTML = r.err
       ? '<span class="cipBad">' + r.err + '</span>'
-      : `<span class="cipOk">${r.N} blade${r.N > 1 ? 's ' + (r.mode === 'tour' ? 'autour du tube' : 'le long du tube') : ''} · longueur programmée ${r.Lp.toFixed(2)} mm</span>`;
+      : `<span class="cipOk">${r.N} blade${r.N > 1 ? 's ' + (r.mode === 'tour' ? 'autour du tube' : 'le long du tube') : ''} · longueur programmée ${r.Lp.toFixed(2)} mm</span>` +
+        (r.gapDeg !== null
+          ? `<br>Écart entre 2 blades (le plus grand possible) : <b>${(360 / r.N).toFixed(0)}°</b> entre les centres, soit <b>${r.gapDeg.toFixed(1)}° = ${r.gapMm.toFixed(2)} mm</b> de matière entre les bords (sur le tube)`
+          : r.N > 1
+            ? `<br>Écart entre 2 blades le long du tube : <b>${r.gapL} mm</b>`
+            : '');
     $('cipXsTxt').value = r.err ? '' : r.body;
     const sv = $('cipXsSvg');
     if (!sv) return;
