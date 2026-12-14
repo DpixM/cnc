@@ -2972,6 +2972,41 @@ svg .edbox{fill:rgba(12,14,18,.82);stroke:#f5a623;stroke-width:1;rx:4;cursor:poi
       <textarea id="cipTsTxt" readonly spellcheck="false" style="width:100%;height:320px;margin-top:12px;font:11px var(--mono);background:var(--bg);color:var(--txt);border:1px solid var(--brd2);border-radius:6px;white-space:pre"></textarea>
       <p><u style="cursor:pointer" onclick="cip_ui('tstback')">← Retour au choix de la pièce</u></p>
     </div>
+    <div id="cipXsPage" style="display:none">
+      <h2>🔪 Blade Xstab</h2>
+      <p>Programme <b>simple, comme à la main</b> : TRAFOOF, set_pos, lignes <b>g01 x / c1</b>, trou en <b>TC_CIRC2</b>. Tête à <b>B = 0</b>, Y reste à 0 : c'est <b>X + C1</b> qui font les arrondis. Tous les C1 sont <b>positifs</b> (ta machine n'aime pas les C1 négatifs en TRAFOOF).</p>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start" class="cipMtGrid">
+        <div class="cipBox" style="margin:0;border-left:4px solid #9aa5ae">
+          <h3 style="margin:0 0 6px">La blade</h3>
+          <div class="cipNum" data-tip="FGREF = la moitié (le rayon)."><span>Ø du tube (mm)</span><input type="number" id="cipXsD" value="12.12" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="La cote du plan."><span>Longueur de la blade (mm)</span><input type="number" id="cipXsL" value="106.5" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="Ce que mange le laser en longueur. Mesuré : 106.33 au lieu de 106.5 → +0.17."><span>Correction longueur (mm)</span><input type="number" id="cipXsLc" value="0.17" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="Demi-largeur en degrés de mandrin, côté trou. 1° ≈ 0.22 mm de largeur. Plus grand = blade plus large."><span>Bord côté trou (± degrés)</span><input type="number" id="cipXsAt" value="53.01" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="Demi-largeur en degrés de mandrin, côté angle vif (côté mandrin). 1° ≈ 0.22 mm de largeur."><span>Bord côté angle vif (± degrés)</span><input type="number" id="cipXsAv" value="53.88" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="Les coins côté angle vif restent vifs."><span>Rayon des 2 coins côté trou (mm)</span><input type="number" id="cipXsR" value="1.5" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="Programmé 4.23 → mesuré 4.30."><span>Trou : Ø programmé (mm)</span><input type="number" id="cipXsHd" value="4.23" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="Distance entre le bout arrondi de la blade et le centre du trou."><span>Trou : centre depuis le bout (mm)</span><input type="number" id="cipXsHx" value="10" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum" data-tip="La 1re blade commence à ce X (le bout du tube = X0, là où tu poses la pointe)."><span>Départ de la blade depuis le bout du tube (mm)</span><input type="number" id="cipXsX0" value="1" step="0.01" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipSub" style="margin-top:8px">Plusieurs blades</div>
+          <div class="cipNum"><span>Nombre de blades</span><select id="cipXsN" style="width:150px" onchange="cip_ui('xs')"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+          <div class="cipNum"><span>Placées</span><select id="cipXsMode" style="width:200px" onchange="cip_ui('xs')"><option value="long">le long du tube (X)</option><option value="tour">autour du tube (tous les 120°)</option></select></div>
+          <div class="cipNum" data-tip="Seulement « le long du tube » : la matière laissée entre la fin d’une blade et le début de la suivante."><span>Écart entre 2 blades le long du tube (mm)</span><input type="number" id="cipXsGap" value="1" step="0.1" style="width:110px" oninput="cip_ui('xs')"></div>
+          <div class="cipNote">Départ : pointe sur le <b>bout du tube, en haut</b>, tête droite (B 0), mandrin à <b>C1 = 0</b>. X+ = vers le mandrin.</div>
+        </div>
+        <div class="cipBox" style="margin:0;border-left:4px solid #f5a623">
+          <h3 style="margin:0 0 6px">Le programme</h3>
+          <div class="cipNum"><span>Nom du programme</span><input id="cipXsName" value="BLADE-XSTAB" style="width:170px" oninput="cip_ui('xs')"></div>
+          <div class="cipNum"><span>Tableau techno (LTT)</span><input id="cipXsT" value="XSTAB-TITQNE-QUALI" style="width:170px" oninput="cip_ui('xs')"></div>
+          <div class="cipRow"><button class="cipBtn cipMain" style="flex:1" onclick="cip_ui('xscopy')">📋 Copier le programme</button><button class="cipBtn" onclick="cip_ui('xsdl')">⬇ .LST</button></div>
+          <div class="cipRow"><button class="cipBtn" style="flex:1" onclick="cip_ui('xsreset')">↺ Remettre les valeurs validées</button></div>
+          <div class="cipStat" id="cipXsMsg"></div>
+          <svg id="cipXsSvg" viewBox="0 0 400 145" style="width:100%;background:var(--bg);border:1px solid var(--brd2);border-radius:6px;margin-top:6px"></svg>
+          <div class="cipNote" style="margin-top:2px">Vue du tube <b>déroulé</b> : à gauche le bout du tube (X0), à droite le mandrin, en hauteur le tour du mandrin (C1 0 → 360).</div>
+        </div>
+      </div>
+      <textarea id="cipXsTxt" readonly spellcheck="false" style="width:100%;height:360px;margin-top:12px;font:12px var(--mono);background:var(--bg);color:var(--txt);border:1px solid var(--brd2);border-radius:6px;white-space:pre"></textarea>
+      <p><u style="cursor:pointer" onclick="cip_ui('tstback')">← Retour au choix de la pièce</u></p>
+    </div>
     <div id="cipPartPage" style="display:none">
       <h2>Ta pièce</h2>
       <p>Procédé : <b id="cipPartProc">—</b> · <u style="cursor:pointer" onclick="cip_ui('procscreen')">changer</u></p>
@@ -3003,6 +3038,10 @@ svg .edbox{fill:rgba(12,14,18,.82);stroke:#f5a623;stroke-width:1;rx:4;cursor:poi
         <button class="cipCard" id="cipCardTest" onclick="cip_ui('tstopen')" style="border-style:dashed" data-tip="Carte d'ESSAI, à part : rien ne change dans les autres programmes.\nCoupe des rondelles dans un tube rond : tête à B = 0, seul le mandrin tourne.\nSert à tester les nouvelles commandes du manuel (TC_TRAFO_ON, TC_OST, taille de contour…).">
           <svg viewBox="0 0 200 130" aria-hidden="true"><rect x="20" y="52" width="160" height="30" rx="4" fill="#9aa5ae"/><rect x="20" y="61" width="160" height="10" fill="#7d8890"/><g stroke="#ff5252" stroke-width="3" stroke-dasharray="5 3"><line x1="70" y1="44" x2="70" y2="90"/><line x1="100" y1="44" x2="100" y2="90"/><line x1="130" y1="44" x2="130" y2="90"/></g><text x="100" y="118" text-anchor="middle" font-size="18" font-weight="700" fill="#f5a623">TEST</text></svg>
           <b>🧪 Test : rondelles</b><span>Essai à part : couper des rondelles, tête à 0, seul le mandrin tourne. Pour tester les nouvelles commandes sans toucher au reste.</span>
+        </button>
+        <button class="cipCard" id="cipCardXs" onclick="cip_ui('xsopen')" data-tip="Blade Xstab : blade avec trou TC_CIRC2 et 2 coins arrondis côté trou. Programme simple g01 x / c1, jusqu'à 3 blades (le long du tube ou autour).">
+          <svg viewBox="0 0 200 130" aria-hidden="true"><rect x="20" y="52" width="160" height="30" rx="4" fill="#9aa5ae"/><rect x="20" y="61" width="160" height="10" fill="#7d8890"/><path d="M150 56 H58 q-8 0 -8 6 v10 q0 6 8 6 H150 Z" fill="none" stroke="#f5a623" stroke-width="3"/><circle cx="68" cy="67" r="4" fill="none" stroke="#f5a623" stroke-width="3"/></svg>
+          <b>🔪 Blade Xstab</b><span>Blade + trou + 2 coins arrondis, programme simple comme à la main. Jusqu'à 3 blades.</span>
         </button>
         <button class="cipCard" id="cipCardDemo" onclick="cip_ui('partdemo')">
           <svg viewBox="0 0 200 130" aria-hidden="true"><rect x="20" y="66" width="160" height="30" rx="4" fill="#9aa5ae"/><rect x="20" y="76" width="160" height="10" fill="#7d8890"/><rect x="88" y="22" width="24" height="46" fill="#b9c3cb"/><path d="M84 66q16-7 32 0" stroke="#4fc3f7" stroke-width="4" fill="none"/><path d="M150 18l20 12-20 12z" fill="#f5a623"/></svg>
@@ -11382,7 +11421,7 @@ function cip_build() {
       row.title = on ? "Avec « Départ à C1 = 0 », c'est le soft qui tourne la pièce." : '';
     }
   }
-  const CIP_VER = 'CIP v128',
+  const CIP_VER = 'CIP v129',
     CIP_DATE = '19/11/2026';
   {
     const e = $('cipVer');
@@ -16714,9 +16753,197 @@ function cip_build() {
   }
   function tstShow(on) {
     const p = $('cipTestPage');
-    if (!p) return;
-    p.style.display = on ? '' : 'none';
+    if (p) p.style.display = on ? '' : 'none';
+    if ($('cipXsPage')) $('cipXsPage').style.display = 'none'; // v129 : la page Blade Xstab se ferme avec
   }
+  // ════════════════════════════════════════════════════════════════════════════════════════════════════
+  // §23c. BLADE XSTAB (v129) : programme SIMPLE comme à la main (validé sur la machine le 14/12/2026)
+  //     TRAFOOF + set_pos, g01 x / c1 (Y = 0 : X + C1 font les arrondis), trou TC_CIRC2. C1 TOUJOURS positif
+  //     (en TRAFOOF la machine prend un C1 négatif comme le même chiffre positif -> la blade est centrée sur 180).
+  // ════════════════════════════════════════════════════════════════════════════════════════════════════
+  const XS_DEF = {
+    D: 12.12,
+    L: 106.5,
+    Lc: 0.17,
+    At: 53.01,
+    Av: 53.88,
+    R: 1.5,
+    Hd: 4.23,
+    Hx: 10,
+    X0: 1,
+    N: '1',
+    Mode: 'long',
+    Gap: 1,
+    Name: 'BLADE-XSTAB',
+    T: 'XSTAB-TITQNE-QUALI'
+  };
+  const XS_KEYS = Object.keys(XS_DEF);
+  function xsLoad() {
+    let v = null;
+    try {
+      v = JSON.parse(localStorage.getItem('cipXs') || 'null');
+    } catch (e) {}
+    XS_KEYS.forEach(k => {
+      const e = $('cipXs' + k);
+      if (e) e.value = v && v[k] !== undefined ? v[k] : XS_DEF[k];
+    });
+  }
+  function xsSave() {
+    const v = {};
+    XS_KEYS.forEach(k => {
+      const e = $('cipXs' + k);
+      if (e) v[k] = e.value;
+    });
+    try {
+      localStorage.setItem('cipXs', JSON.stringify(v));
+    } catch (e) {}
+  }
+  function xsGen() {
+    const g = k => +(($('cipXs' + k) || {}).value || 0);
+    const f = v => {
+      let t = (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
+      if (t.indexOf('.') >= 0) t = t.replace(/0+$/, '').replace(/\.$/, '');
+      return t;
+    };
+    const D = g('D'),
+      L = g('L'),
+      Lc = g('Lc'),
+      At = g('At'),
+      Av = g('Av'),
+      r = g('R'),
+      Hd = g('Hd'),
+      Hx = g('Hx'),
+      X0 = g('X0'),
+      gap = g('Gap');
+    const N = Math.max(1, Math.min(3, Math.round(g('N')) || 1));
+    const mode = ($('cipXsMode') || {}).value === 'tour' ? 'tour' : 'long';
+    const tech = String(($('cipXsT') || {}).value || '').trim();
+    const prog = String(($('cipXsName') || {}).value || '')
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!prog) return { err: 'Donne un nom au programme.' };
+    if (!tech || /["',;]/.test(tech)) return { err: 'Nom du tableau techno invalide.' };
+    if (!(D > 1)) return { err: 'Ø du tube invalide.' };
+    const Rt = D / 2;
+    if (!(L > 5) || !(At > 1 && At < 170) || !(Av > 1 && Av < 170)) return { err: 'Longueur ou angles invalides.' };
+    if (!(r >= 0) || r * 2 >= L) return { err: 'Rayon des coins invalide.' };
+    const rDeg = (r / Rt) * (180 / Math.PI);
+    if (rDeg >= At) return { err: 'Rayon des coins trop grand pour la largeur.' };
+    if (!(Hd > 0) || !(Hx > 0 && Hx < L)) return { err: 'Trou invalide (Ø ou position).' };
+    if (!(X0 >= 0)) return { err: 'Départ de la blade : 0 ou plus.' };
+    if (mode === 'long' && !(gap >= 0)) return { err: 'Écart entre blades : 0 ou plus.' };
+    const Lp = L + Lc;
+    const items = [];
+    for (let k = 0; k < N; k++) {
+      if (mode === 'tour') items.push({ xs: X0, cc: [180, 300, 60][k] });
+      else items.push({ xs: X0 + k * (Lp + gap), cc: 180 });
+    }
+    const Am = Math.max(At, Av);
+    for (const it of items)
+      if (it.cc - Am < 0 || it.cc + Am + 1 > 360)
+        return { err: 'Les blades ne tiennent pas autour du tube avec ces angles (C1 doit rester entre 0 et 360).' };
+    if (mode === 'tour' && N > 1 && 2 * Am > 118)
+      return { err: 'Les blades se chevauchent autour du tube (angles trop grands pour 120°).' };
+    const B = [
+      'TC_RESET',
+      `TM_LTTNAME="${tech}"`,
+      'G71',
+      'G90',
+      'TC_DYNAMIC_LEVEL(0)',
+      'SET_POS(0.000, 0.000, 0.000)',
+      '',
+      'g01 x0 y0 z0 C1=0 F5000',
+      'TC_LASER_REQUEST(2)',
+      'TRAFOOF',
+      'set_pos(0,0,0)',
+      'G54',
+      'fgroup(X,Y,Z,c1)',
+      `FGREF [c1] = ${f(Rt)}`
+    ];
+    const se = Rt * At * (Math.PI / 180); // demi-largeur côté trou, en mm sur le tube
+    const corner = (it, sg) => {
+      const P = [];
+      for (let k = 0; k <= 5; k++) {
+        const t = ((90 + 18 * k) * Math.PI) / 180;
+        P.push([it.xs + r + r * Math.cos(t), it.cc + sg * ((se - r + r * Math.sin(t)) / Rt) * (180 / Math.PI)]);
+      }
+      return P;
+    };
+    items.forEach((it, i) => {
+      const xe = it.xs + Lp,
+        cc = it.cc;
+      const tag = N > 1 ? ' ' + (i + 1) : '';
+      B.push('', `;decoupe trou${tag}`, 'g01 z5 f5000', `g01 x${f(it.xs + Hx)} y0 c1=${f(cc)}`, 'g01 z0');
+      B.push(`r1=${f(it.xs + Hx)} r2=0 r3=0 r4=0 r5=${f(cc)}`, `TC_CIRC2(${f(Hd)},0.5,0,9,11,300,TM_LTTNAME)`);
+      B.push('', `;decoupe blade${tag}`, 'g01 z5', `g01 x${f(xe)} y0 c1=${f(cc - Av)}`, 'g01 z0');
+      B.push('TC_LASER_ON(11,TM_LTTNAME,0,300)', `g01 c1=${f(cc + Av)}`);
+      const c1 = corner(it, 1),
+        c2 = corner(it, -1).reverse();
+      B.push(`g01 x${f(c1[0][0])} c1=${f(c1[0][1])}`);
+      if (r > 0) {
+        B.push(';rayon coin 1');
+        c1.slice(1).forEach(q => B.push(`g01 x${f(q[0])} c1=${f(q[1])}`));
+      }
+      B.push(';bout cote trou', `g01 c1=${f(c2[0][1])}`);
+      if (r > 0) {
+        B.push(';rayon coin 2');
+        c2.slice(1).forEach(q => B.push(`g01 x${f(q[0])} c1=${f(q[1])}`));
+      }
+      B.push(`g01 x${f(xe)} c1=${f(cc - Av)}`, `g01 c1=${f(cc - Av + 1)}`, 'TC_LASER_OFF(2)');
+    });
+    B.push(
+      '',
+      'G01 Z = 30.000 F10000',
+      'G01 G90 C1 = 0.000',
+      'G01 X = 0.000',
+      'G01 Z = 0.000',
+      '',
+      'G500',
+      'G90',
+      'TC_LASER_REQUEST(0)',
+      'TC_RESET',
+      'M30'
+    );
+    if (B.some(l => /NaN|Infinity|c1=-|r5=-/.test(l))) return { err: 'Calcul invalide : programme pas généré.' };
+    const body = B.join('\n');
+    const L2 = lstHead(prog, 'decoupe', tech).concat(B, ['STOP_TEXT', 'C', 'ENDE_PROGRAMM', 'C']);
+    const lt = lttTable();
+    if (lt) L2.push(...lt.table.split('\n'), 'C', 'ED');
+    const txt = L2.join('\r\n').replace(/[^\x09\x0a\x0d\x20-\x7e]/g, '') + '\r\n';
+    return { body, txt, file: prog + '.LST', items, Lp, At, Av, Hx, N, mode };
+  }
+  function xsRender() {
+    const r = xsGen();
+    S.xsLast = r.err ? null : r;
+    $('cipXsMsg').innerHTML = r.err
+      ? '<span class="cipBad">' + r.err + '</span>'
+      : `<span class="cipOk">${r.N} blade${r.N > 1 ? 's ' + (r.mode === 'tour' ? 'autour du tube' : 'le long du tube') : ''} · longueur programmée ${r.Lp.toFixed(2)} mm</span>`;
+    $('cipXsTxt').value = r.err ? '' : r.body;
+    const sv = $('cipXsSvg');
+    if (!sv) return;
+    if (r.err) {
+      sv.innerHTML = '';
+      return;
+    }
+    // tube déroulé : X horizontal (bout du tube à gauche), C1 vertical (0 en bas, 360 en haut)
+    const xmax = Math.max(...r.items.map(it => it.xs + r.Lp)) + 4;
+    const W = 380,
+      H = 120;
+    const px = x => 10 + (x / xmax) * W,
+      py = c => 10 + ((360 - c) / 360) * H;
+    let h = `<rect x="10" y="10" width="${W}" height="${H}" fill="#2a3036" stroke="#555"/>`;
+    r.items.forEach(it => {
+      const xe = it.xs + r.Lp;
+      const d = `M${px(xe)},${py(it.cc - r.Av)} L${px(xe)},${py(it.cc + r.Av)} L${px(it.xs)},${py(it.cc + r.At)} L${px(it.xs)},${py(it.cc - r.At)} Z`;
+      h += `<path d="${d}" fill="rgba(245,166,35,.25)" stroke="#f5a623" stroke-width="1.5"/>`;
+      h += `<circle cx="${px(it.xs + r.Hx)}" cy="${py(it.cc)}" r="2.5" fill="none" stroke="#4fc3f7" stroke-width="1.5"/>`;
+    });
+    h += `<text x="12" y="141" font-size="9" fill="#aaa">X0 = bout du tube</text><text x="388" y="141" font-size="9" fill="#aaa" text-anchor="end">mandrin →</text>`;
+    sv.innerHTML = h;
+  }
+
   // ════════════════════════════════════════════════════════════════════════════════════════════════════
   // §24. NAVIGATION ENTRE LES ÉCRANS + RÉGLAGES DU .LST
   //     showProcPage / showPartPage / showWork / setStep, g54Calc, lstSync
@@ -16746,6 +16973,7 @@ function cip_build() {
     if ($('cipCardMiter')) $('cipCardMiter').style.display = W ? '' : 'none';
     if ($('cipCardCut')) $('cipCardCut').style.display = W ? 'none' : '';
     if ($('cipCardTest')) $('cipCardTest').style.display = W || S.cfg.chuck !== 'vertical' ? 'none' : '';
+    if ($('cipCardXs')) $('cipCardXs').style.display = W ? 'none' : '';
     $('cipPartProc').textContent = W ? '🔥 Soudure' : '✂ Découpe laser';
     $('cipPartKeepBtn').textContent = S.part ? 'Garder la pièce actuelle →' : 'Continuer sans pièce →';
     $('cipCardDemoT').textContent = W ? '▶ Exemple : tube en T' : '▶ Exemple : tuiles';
@@ -18919,6 +19147,58 @@ function cip_build() {
         buildHead();
         S.order = null;
         computeProgram();
+        return;
+      } else if (a === 'xsopen') {
+        $('cipPartPage').style.display = 'none';
+        tstShow(false);
+        if (!S.xsLoaded) {
+          xsLoad();
+          S.xsLoaded = true;
+        }
+        $('cipXsPage').style.display = '';
+        xsRender();
+        return;
+      } else if (a === 'xs') {
+        xsSave();
+        xsRender();
+        return;
+      } else if (a === 'xsreset') {
+        try {
+          localStorage.removeItem('cipXs');
+        } catch (e) {}
+        xsLoad();
+        xsRender();
+        return;
+      } else if (a === 'xscopy') {
+        xsRender();
+        const r = S.xsLast;
+        if (!r) return;
+        const ta = $('cipXsTxt');
+        const done = () => ($('cipXsMsg').innerHTML += ' · <b>copié ✓</b>');
+        const old = () => {
+          ta.select();
+          document.execCommand('copy');
+          done();
+        };
+        try {
+          navigator.clipboard.writeText(r.body).then(done, old);
+        } catch (e) {
+          old();
+        }
+        return;
+      } else if (a === 'xsdl') {
+        xsRender();
+        const r = S.xsLast;
+        if (!r) return;
+        const blob = new Blob([r.txt], { type: 'application/octet-stream' });
+        const u = URL.createObjectURL(blob);
+        const lk = document.createElement('a');
+        lk.href = u;
+        lk.download = r.file;
+        document.body.appendChild(lk);
+        lk.click();
+        lk.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 2000);
         return;
       } else if (a === 'tstopen') {
         $('cipPartPage').style.display = 'none';
